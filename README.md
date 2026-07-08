@@ -1,59 +1,77 @@
-# 电流场模拟静电场实验配套脚本 Python 重置版
+<!-- markdownlint-disable MD033 MD036 MD041 -->
 
-西安电子科技大学本科生物理实验「电流场模拟静电场实验」配套数据处理与可视化脚本，使用 Python 完全重写，替代祖传 MATLAB 版本。由 LyCecilion、GPT-5.5 和 DeepSeek V4 Pro 完成。
+<div align="center">
 
-## 目录
+![banner](./assets/banner.png)
 
-- [电流场模拟静电场实验配套脚本 Python 重置版](#电流场模拟静电场实验配套脚本-python-重置版)
-  - [目录](#目录)
-  - [背景](#背景)
-  - [项目结构](#项目结构)
-  - [环境要求](#环境要求)
-  - [安装](#安装)
-  - [实验一：同轴电缆静电场描绘](#实验一同轴电缆静电场描绘)
-    - [1. 提取黑点数据](#1-提取黑点数据)
-    - [2. 按角度透视数据](#2-按角度透视数据)
-    - [3. 绘制场图与对数拟合](#3-绘制场图与对数拟合)
-  - [实验二：电场线与等势线描绘](#实验二电场线与等势线描绘)
-    - [4. 绘制电场线与等势线](#4-绘制电场线与等势线)
-  - [输入数据格式](#输入数据格式)
-    - [同轴电缆实验](#同轴电缆实验)
-    - [电场线实验](#电场线实验)
-  - [完整流水线示例](#完整流水线示例)
-    - [实验一：同轴电缆](#实验一同轴电缆)
-    - [实验二：电场线与等势线](#实验二电场线与等势线)
-  - [字体说明](#字体说明)
-  - [许可](#许可)
+# StaticFlow
 
-## 背景
+西安电子科技大学本科生物理实验「电流场模拟静电场实验」配套数据处理与可视化脚本
+
+[![Python](https://img.shields.io/badge/Python-≥3.10-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](./LICENSE)
+[![uv](https://img.shields.io/badge/uv-package%20manager-DE5C8A?style=flat&logo=uv)](https://docs.astral.sh/uv/)
+
+</div>
+
+> [!WARNING]
+> 本项目是物理实验的一次性配套工具，**不再额外维护，也不接受 Issue 和 Pull Request。**
+
+---
+
+## 📖 About
 
 本实验通过**电流场模拟静电场**，利用导体纸上的稳恒电流场来模拟真空中的静电场分布。实验分为两部分：
 
 - **实验一（同轴电缆）**：在印有同心圆极坐标网格的图纸上，通过探针测量等势点，用黑点标记。脚本从照片中自动提取黑点坐标，换算半径与角度，绘制等势线图并进行对数线性拟合。
 - **实验二（任意形状电极）**：在坐标纸上记录等势点坐标，脚本通过三角剖分插值生成连续的等势线，并绘制电场线（流线）。
 
-## 项目结构
+## ✨ Features
 
-```text
-.
-├── example/                          # 示例输入数据
-│   ├── RawDataOfCoaxialCableElectrostaticFieldExperiment.jpg
-│   └── electric_field_points.csv
-├── scripts/                          # 所有脚本
-│   ├── extract_black_points.py       # 从照片提取黑点
-│   ├── pivot_black_points_by_angle.py # 按角度透视黑点数据
-│   ├── plot_coaxial_field.py         # 同轴电缆场图与对数拟合
-│   └── plot_electric_field_and_equipotentials.py  # 电场线与等势线
-├── output/                           # 输出目录（gitignore）
-├── pyproject.toml
-├── uv.lock
-└── README.md
+- **黑点自动提取** — 从极坐标图纸照片中自动识别黑色数据点，支持 Hough 圆变换定位、红墨印刷网格过滤、连通组件分析去噪
+- **数据透视与聚类** — 按角度聚合测量点，将长表转换为按角度射线组织的宽表，便于查看与分析
+- **等势线与电场线绘制** — 同轴电缆模型的对数线性拟合，以及任意电极的三角剖分插值 + 梯度流线生成
+- **命令行即用** — 所有脚本均提供完整的 CLI 参数，默认值针对标准实验条件设定，开箱即用
+
+## 🚀 Quick Start
+
+### 实验一：同轴电缆
+
+```bash
+# Step 1: 从照片提取黑点
+python scripts/extract_black_points.py
+
+# Step 2: 按角度透视
+python scripts/pivot_black_points_by_angle.py
+
+# Step 3: 绘制场图与拟合
+python scripts/plot_coaxial_field.py
 ```
 
-## 环境要求
+### 实验二：电场线与等势线
+
+```bash
+python scripts/plot_electric_field_and_equipotentials.py
+```
+
+所有输出文件位于 `output/` 目录。
+
+## 📦 Installation
 
 - **Python** ≥ 3.10
 - **包管理器**：[uv](https://docs.astral.sh/uv/)（推荐）或 pip
+
+```bash
+# Clone 仓库
+git clone https://github.com/LyCecilion/StaticFlow.git
+cd StaticFlow
+
+# 使用 uv 安装依赖
+uv sync
+
+# 或者使用 pip
+pip install -r <(uv pip compile pyproject.toml -o -)
+```
 
 核心依赖：
 
@@ -64,23 +82,11 @@
 | `matplotlib`    | 全部图表绘制                               |
 | `pillow`        | 辅助图像处理                               |
 
-## 安装
+## 📝 Usage
 
-```bash
-# 克隆仓库
-git clone https://github.com/LyCecilion/CurrentFieldSimulationOfElectrostaticFieldExperiment.git
-cd CurrentFieldSimulationOfElectrostaticFieldExperiment
+### 实验一：同轴电缆静电场描绘
 
-# 使用 uv 安装依赖
-uv sync
-
-# 或者使用 pip
-pip install -r <(uv pip compile pyproject.toml -o -)
-```
-
-## 实验一：同轴电缆静电场描绘
-
-### 1. 提取黑点数据
+#### 1. 提取黑点数据
 
 **脚本**：`scripts/extract_black_points.py`
 
@@ -93,8 +99,6 @@ pip install -r <(uv pip compile pyproject.toml -o -)
 3. **黑点提取** — 灰度阈值（默认 < 80）+ 形态学开运算去噪
 4. **连通组件分析** — 面积、宽高比、位置三重过滤，排除噪点
 5. **坐标换算** — 像素坐标 → 极坐标（角度、半径 cm）
-
-**用法**：
 
 ```bash
 python scripts/extract_black_points.py \
@@ -139,7 +143,7 @@ python scripts/extract_black_points.py \
 
 ---
 
-### 2. 按角度透视数据
+#### 2. 按角度透视数据
 
 **脚本**：`scripts/pivot_black_points_by_angle.py`
 
@@ -150,8 +154,6 @@ python scripts/extract_black_points.py \
 1. **角度聚类** — 按真实角度排序后，以 `--cluster-gap-deg` 为阈值将同一条射线上的点聚合为一个 cluster
 2. **代表角度投票** — 每个 cluster 内对 snapped 角度做多数投票
 3. **透视输出** — 按角度排序，输出 `angle_0, angle_30, angle_60, ...` 列 + `average` 列
-
-**用法**：
 
 ```bash
 python scripts/pivot_black_points_by_angle.py \
@@ -170,7 +172,7 @@ python scripts/pivot_black_points_by_angle.py \
 
 ---
 
-### 3. 绘制场图与对数拟合
+#### 3. 绘制场图与对数拟合
 
 **脚本**：`scripts/plot_coaxial_field.py`
 
@@ -183,8 +185,6 @@ python scripts/pivot_black_points_by_angle.py \
 $$U(r) = U_0 \frac{\ln(r_2/r)}{\ln (r_2/r_1)}$$
 
 即 $\ln r$ 与相对电位呈线性关系。
-
-**用法**：
 
 ```bash
 python scripts/plot_coaxial_field.py \
@@ -208,9 +208,9 @@ python scripts/plot_coaxial_field.py \
 
 ---
 
-## 实验二：电场线与等势线描绘
+### 实验二：电场线与等势线描绘
 
-### 4. 绘制电场线与等势线
+#### 4. 绘制电场线与等势线
 
 **脚本**：`scripts/plot_electric_field_and_equipotentials.py`
 
@@ -222,8 +222,6 @@ python scripts/plot_coaxial_field.py \
 2. **梯度计算** — $\vec{E} = -\nabla V$，用 `np.gradient` 计算电场分量
 3. **等势线** — `contour` 按实际电压值绘制等势线并标注
 4. **电场流线** — `streamplot` 从左侧均匀起始点出发，沿电场方向绘制流线
-
-**用法**：
 
 ```bash
 python scripts/plot_electric_field_and_equipotentials.py \
@@ -245,13 +243,13 @@ python scripts/plot_electric_field_and_equipotentials.py \
 
 ---
 
-## 输入数据格式
+### 输入数据格式
 
-### 同轴电缆实验
+#### 同轴电缆实验
 
 直接使用极坐标图纸的 **照片**（JPEG/PNG），脚本自动检测图表几何参数。
 
-### 电场线实验
+#### 电场线实验
 
 CSV 格式，包含以下列：
 
@@ -272,33 +270,32 @@ Voltage(V),Point_Index,X_Coordinate,Y_Coordinate
 7,10,2.85,1.60
 ```
 
-## 完整流水线示例
+## ⚙️ Configuration
 
-### 实验一：同轴电缆
+所有脚本均通过命令行参数配置，使用 `--help` 查看完整参数列表。各脚本的默认值针对标准实验条件设定，可直接运行。
 
-```bash
-# Step 1: 从照片提取黑点
-python scripts/extract_black_points.py
-
-# Step 2: 按角度透视
-python scripts/pivot_black_points_by_angle.py
-
-# Step 3: 绘制场图与拟合
-python scripts/plot_coaxial_field.py
-```
-
-### 实验二：电场线与等势线
-
-```bash
-python scripts/plot_electric_field_and_equipotentials.py
-```
-
-所有输出文件位于 `output/` 目录。
-
-## 字体说明
+### 字体说明
 
 本项目图表使用 [思源宋体](https://github.com/adobe-fonts/source-han-serif)（Source Han Serif SC）作为主字体，数学公式使用 Computer Modern 字体（matplotlib 内置 mathtext 渲染）。如系统未安装思源宋体，matplotlib 将自动 fallback 到微软雅黑等中文字体。
 
-## 许可
+## 📁 Project Structure
 
-MIT License © LyCecilion
+```text
+StaticFlow/
+├── example/                          # 示例输入数据
+│   ├── RawDataOfCoaxialCableElectrostaticFieldExperiment.jpg
+│   └── electric_field_points.csv
+├── scripts/                          # 所有脚本
+│   ├── extract_black_points.py       # 从照片提取黑点
+│   ├── pivot_black_points_by_angle.py # 按角度透视黑点数据
+│   ├── plot_coaxial_field.py         # 同轴电缆场图与对数拟合
+│   └── plot_electric_field_and_equipotentials.py  # 电场线与等势线
+├── output/                           # 输出目录（gitignore）
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
+
+## 📄 License
+
+[MIT](./LICENSE) © LyCecilion
